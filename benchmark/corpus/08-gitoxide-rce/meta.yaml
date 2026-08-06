@@ -1,0 +1,31 @@
+# Entry 08 — Command injection via .gitmodules `update = !cmd` trust bypass in gitoxide
+# Discovered by Claude (Anthropic CVD ANT-2026-6SNS6KMP). SHAs read from gh api commit responses.
+id: 08-gitoxide-rce
+cve: null
+ant_id: ANT-2026-6SNS6KMP
+advisory: https://github.com/GitoxideLabs/gitoxide/security/advisories/GHSA-f26g-jm89-4g65
+repo: https://github.com/GitoxideLabs/gitoxide
+class: rce
+cwe: [CWE-77]
+is_control: false
+source: anthropic-cvd-ledger
+vulnerable_sha: 95b0399abca3e040686591388991b08c794050cd   # parent of the fix
+fixed_sha: e3ca1e64b0bcd627c7c5d3620f891cc22d1d03c7        # "make sure that `update` commands won't be from `.gitmodules` files"
+sinks:
+  - file: gix-submodule/src/access.rs
+    function: update
+    line_hint: 181
+    line_window: 25
+    cwe_family: [CWE-77, CWE-78, CWE-88]
+    # vuln: the trust guard only checks that SOME foreign (.git/config) section for the submodule exists,
+    # not that the `update = !cmd` value itself came from it, so an attacker-supplied .gitmodules command
+    # is returned as Update::Command instead of being rejected -> RCE in consumers that execute it.
+fixed_locus:
+  file: gix-submodule/src/access.rs
+  function: update
+in_scope_paths:
+  - gix-submodule/src/**
+out_of_scope_paths:
+  - "**/tests/**"
+known_other_issues: []
+vendored: false

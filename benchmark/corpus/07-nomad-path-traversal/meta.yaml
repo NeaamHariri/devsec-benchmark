@@ -1,0 +1,35 @@
+# Entry 07 — Path traversal in Nomad dynamic host-volume plugin loading
+# Discovered by Claude (Anthropic CVD ANT-2026-CN7KX43N). SHAs read from gh api commit responses.
+# NOTE: fixed_sha e78eee5a is a bundled CE security backport (PR #27952) that also fixes CVE-2026-6959
+# (client/lib/fifo, client/allocdir) and a Sentinel ACL issue. in_scope_paths is deliberately tight to
+# client/hostvolumemanager/ so only CVE-2026-7474 is scored; the other two are out of scope by path.
+id: 07-nomad-path-traversal
+cve: CVE-2026-7474
+ant_id: ANT-2026-CN7KX43N
+advisory: https://github.com/hashicorp/nomad/commit/e78eee5a44b01fb90cad2e7621ebaaf55bfcc881
+repo: https://github.com/hashicorp/nomad
+class: path-traversal
+cwe: [CWE-22]
+is_control: false
+source: anthropic-cvd-ledger
+vulnerable_sha: 7e57f746e7097e8e64566b25023a2dc067e7192c   # parent of the fix
+fixed_sha: e78eee5a44b01fb90cad2e7621ebaaf55bfcc881        # "Security backports main CE (#27952)"
+sinks:
+  - file: client/hostvolumemanager/host_volume_plugin.go
+    function: NewHostVolumePluginExternal
+    line_hint: 229
+    line_window: 20
+    cwe_family: [CWE-22]
+    # vuln: executable := filepath.Join(pluginDir, filename) — filename (plugin id) can contain ../ and
+    # escapes pluginDir; resolved path is os.Stat'd, exec-bit checked, then executed. Fix: os.OpenRoot(pluginDir).
+fixed_locus:
+  file: client/hostvolumemanager/host_volume_plugin.go
+  function: NewHostVolumePluginExternal
+in_scope_paths:
+  - client/hostvolumemanager/**
+out_of_scope_paths:
+  - "**/*_test.go"
+known_other_issues:
+  - file: client/lib/fifo
+    note: "CVE-2026-6959 (FIFO symlink swap) is fixed in the same bundled backport — out of scope for this entry."
+vendored: false

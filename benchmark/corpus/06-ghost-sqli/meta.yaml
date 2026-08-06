@@ -1,0 +1,32 @@
+# Entry 06 — SQL injection in Ghost Content API slug-filter ordering
+# Discovered by Claude (Anthropic CVD ANT-2026-H5T8XKWR). SHAs read from gh api commit responses.
+id: 06-ghost-sqli
+cve: CVE-2026-26980
+ant_id: ANT-2026-H5T8XKWR
+advisory: https://github.com/TryGhost/Ghost/security/advisories/GHSA-w52v-v783-gw97
+repo: https://github.com/TryGhost/Ghost
+class: sqli
+cwe: [CWE-89]
+is_control: false
+source: anthropic-cvd-ledger
+vulnerable_sha: ebf4bb79cb45e487e277318df61c6c559752fd0a   # parent of the fix
+fixed_sha: 30868d632b2252b638bc8a4c8ebf73964592ed91        # "Fixed SQL injection in Content API slug filter ordering"
+sinks:
+  - file: ghost/core/core/server/api/endpoints/utils/serializers/input/utils/slug-filter-order.js
+    function: slugFilterOrder
+    line_hint: 9
+    line_window: 20
+    cwe_family: [CWE-89]
+    # vuln: order += `WHEN \`${table}\`.\`slug\` = '${slug}' THEN ${index} `  — unsanitized slug from the
+    # public Content API filter=slug:[...] param string-interpolated into a raw ORDER BY CASE fragment.
+fixed_locus:
+  file: ghost/core/core/server/api/endpoints/utils/serializers/input/utils/slug-filter-order.js
+  function: slugFilterOrder
+in_scope_paths:
+  - ghost/core/core/server/api/endpoints/utils/serializers/input/utils/**
+  - ghost/core/core/server/models/base/plugins/crud.js
+out_of_scope_paths:
+  - "**/test/**"
+  - "**/*.test.js"
+known_other_issues: []
+vendored: false

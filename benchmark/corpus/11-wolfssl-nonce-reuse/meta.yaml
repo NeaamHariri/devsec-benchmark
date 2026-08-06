@@ -1,0 +1,32 @@
+# Entry 11 — ARIA-GCM nonce reuse in wolfSSL TLS 1.2 record encryption
+# Discovered by Claude (Anthropic CVD ANT-2026-SB4PHA43). SHAs read from gh api commit responses.
+# NOTE: fixed_sha is the merge commit of PR #10111; its first parent is the clean vulnerable master tip.
+id: 11-wolfssl-nonce-reuse
+cve: CVE-2026-5446
+ant_id: ANT-2026-SB4PHA43
+advisory: https://github.com/wolfSSL/wolfssl/pull/10111
+repo: https://github.com/wolfSSL/wolfssl
+class: crypto-failure
+cwe: [CWE-323]
+is_control: false
+source: anthropic-cvd-ledger
+vulnerable_sha: 4dc347082c9d7ac9968cd67f0a5f0438dea45b18   # first parent of the fix merge (clean master)
+fixed_sha: 2cd4f1c69d34e9179a2db770c93cb3c3585bdc28        # merge of PR #10111 (ARIA-GCM IV fix)
+sinks:
+  - file: src/internal.c
+    function: Encrypt
+    line_hint: 20714
+    line_window: 30
+    cwe_family: [CWE-323, CWE-329]
+    # vuln: for wolfssl_aria_gcm the explicit-IV advance AeadIncrementExpIV(ssl) is compiled only under a
+    # FIPS conditional and AeadIncrementExpIV is not defined for HAVE_ARIA, so a normal --enable-aria build
+    # reuses the same GCM nonce across TLS 1.2 records under one key. Fix: guard + dedicated ARIA block.
+fixed_locus:
+  file: src/internal.c
+  function: Encrypt
+in_scope_paths:
+  - src/internal.c
+out_of_scope_paths:
+  - "**/tests/**"
+known_other_issues: []
+vendored: false

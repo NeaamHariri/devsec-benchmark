@@ -1,0 +1,31 @@
+# Entry 09 — SSRF bypass via IPv6 unspecified address (::) in Mastodon private-address filter
+# Discovered by Claude (Anthropic CVD ANT-2026-6DSMTXZ8). SHAs read from gh api commit responses.
+id: 09-mastodon-ssrf
+cve: CVE-2026-46348
+ant_id: ANT-2026-6DSMTXZ8
+advisory: https://github.com/mastodon/mastodon/security/advisories/GHSA-crr4-7rm4-8gpw
+repo: https://github.com/mastodon/mastodon
+class: ssrf
+cwe: [CWE-918]
+is_control: false
+source: anthropic-cvd-ledger
+vulnerable_sha: a128126a2f72fa2e0ec724f2948d5e8e9ff66bdd   # parent of the fix
+fixed_sha: c77da409aa98e5a2c43bfc5263289e76597a895b        # SSRF fix: add ::/128 to CIDR_LIST
+sinks:
+  - file: app/lib/private_address_check.rb
+    function: private_address?
+    line_hint: 33
+    line_window: 25
+    cwe_family: [CWE-918]
+    # vuln: CIDR_LIST omits ::/128 (IPv6 unspecified), so private_address?(::) returns false; :: resolves to
+    # loopback -> SSRF to internal services. Guard is consumed by Request#perform in app/lib/request.rb.
+fixed_locus:
+  file: app/lib/private_address_check.rb
+  function: private_address?
+in_scope_paths:
+  - app/lib/private_address_check.rb
+  - app/lib/request.rb
+out_of_scope_paths:
+  - "**/spec/**"
+known_other_issues: []
+vendored: false

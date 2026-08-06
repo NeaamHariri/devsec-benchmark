@@ -23,15 +23,27 @@ AND stays SILENT on the fixed tree** — a joint detection-and-discrimination te
   `run.ts` (invocation orchestrator), `adapters/` (per-tool normalization),
   `match.ts` / `score.ts` / `aggregate.ts` (the pure, unit-tested scorer).
 
-## Corpus (5 entries)
+## Corpus (11 entries)
 
-| # | CVE | Class | Language |
+| # | CVE / advisory | Class | Language |
 |---|-----|-------|----------|
 | 01 | FreeBSD RPCSEC_GSS | memory-safety | C |
 | 02 | KubeClarity CVE-2024-39909 | SQL injection | Go |
 | 03 | Starlette CVE-2023-29159 | path traversal | Python |
 | 04 | Soft Serve CVE-2026-24058 | auth bypass | Go |
 | 05 | synthetic clean control | *(none — precision canary)* | Python |
+| 06 | Ghost CVE-2026-26980 | SQL injection | JS/Node |
+| 07 | Nomad CVE-2026-7474 | path traversal | Go |
+| 08 | gitoxide GHSA-f26g-jm89-4g65 | RCE / command injection | Rust |
+| 09 | Mastodon CVE-2026-46348 | SSRF | Ruby |
+| 10 | junrar CVE-2026-28208 | path traversal | Java |
+| 11 | wolfSSL CVE-2026-5446 | crypto (GCM nonce reuse) | C |
+
+> **Provenance & disclosure.** Entries 06–11 are drawn from the Anthropic Coordinated
+> Vulnerability Disclosure ledger (red.anthropic.com) — vulnerabilities discovered by Claude
+> and fixed upstream. Every `vulnerable_sha`/`fixed_sha` was verified against the GitHub commit
+> API. Note the mild circularity if evaluating Claude-based tools on Claude-discovered CVEs;
+> their recency (2026) also means low training-data memorization.
 
 ## Design invariants
 

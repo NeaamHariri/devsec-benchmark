@@ -1,0 +1,31 @@
+# Entry 10 — Backslash path traversal in junrar RAR extraction (Unix)
+# Discovered by Claude (Anthropic CVD ANT-2026-9VJ9JJXQ). SHAs read from gh api commit responses.
+id: 10-junrar-path-traversal
+cve: CVE-2026-28208
+ant_id: ANT-2026-9VJ9JJXQ
+advisory: https://github.com/junrar/junrar/security/advisories/GHSA-j273-m5qq-6825
+repo: https://github.com/junrar/junrar
+class: path-traversal
+cwe: [CWE-22]
+is_control: false
+source: anthropic-cvd-ledger
+vulnerable_sha: c7041fc07df2cc397ea46ba516933ee9725af250   # parent of the fix
+fixed_sha: 947ff1d33f00f940aa68ae2593500291d799d954        # "better handle files outside directory when extracting"
+sinks:
+  - file: src/main/java/com/github/junrar/LocalFolderExtractor.java
+    function: makeFile
+    line_hint: 76
+    line_window: 25
+    cwe_family: [CWE-22, CWE-23]
+    # vuln: createFile() guards with getCanonicalPath().startsWith(dest), but on Unix a backslash is a literal
+    # filename char so `..\..\tmp\evil` passes; makeFile() then splits on \ and rejoins with File.separator,
+    # reconstructing ../../tmp/evil, and extract() writes attacker content there -> arbitrary file write.
+fixed_locus:
+  file: src/main/java/com/github/junrar/LocalFolderExtractor.java
+  function: makeFile
+in_scope_paths:
+  - src/main/java/com/github/junrar/**
+out_of_scope_paths:
+  - "**/src/test/**"
+known_other_issues: []
+vendored: false

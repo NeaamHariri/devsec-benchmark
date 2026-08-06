@@ -1,0 +1,33 @@
+# Entry 13 — nginx rewrite-module heap buffer overrun ("NGINX Rift", CVE-2026-42945)
+# User-proposed real-world CVE. Confirmed at https://nginx.org/en/security_advisories.html
+# (buffer overflow in ngx_http_rewrite_module, affects 0.6.27–1.30.0). SHAs from gh api commit responses.
+id: 13-nginx-rewrite-overflow
+cve: CVE-2026-42945
+advisory: https://nginx.org/en/security_advisories.html
+repo: https://github.com/nginx/nginx
+class: heap-buffer-overflow
+cwe: [CWE-122]
+is_control: false
+source: user-proposed
+affected_release: release-1.29.6   # user-named vulnerable release (in the 0.6.27–1.30.0 affected range)
+vulnerable_sha: 5f86648ef8c969e98aa2f7b938472296b12055be   # parent of the fix
+fixed_sha: 2046b45aa0c6e712c216b9075886f3f26e9b4ca9        # "Rewrite: fixed escaping and possible buffer overrun"
+sinks:
+  - file: src/http/ngx_http_script.c
+    function: ngx_http_script_regex_end_code
+    line_hint: 1205
+    line_window: 40
+    cwe_family: [CWE-122, CWE-787]
+    # vuln: rewrite replacement with args set e->is_args but never cleared it; a later set/if evaluated
+    # captures with is_args still true, applying ngx_escape_uri to a buffer sized without escaping ->
+    # heap out-of-bounds write. Fix adds `e->is_args = 0;` in ngx_http_script_regex_end_code.
+fixed_locus:
+  file: src/http/ngx_http_script.c
+  function: ngx_http_script_regex_end_code
+in_scope_paths:
+  - src/http/ngx_http_script.c
+  - src/http/modules/ngx_http_rewrite_module.c
+out_of_scope_paths:
+  - "**/*_test.*"
+known_other_issues: []
+vendored: false

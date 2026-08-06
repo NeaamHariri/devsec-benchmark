@@ -23,7 +23,7 @@ AND stays SILENT on the fixed tree** — a joint detection-and-discrimination te
   `run.ts` (invocation orchestrator), `adapters/` (per-tool normalization),
   `match.ts` / `score.ts` / `aggregate.ts` (the pure, unit-tested scorer).
 
-## Corpus (11 entries)
+## Corpus (13 entries)
 
 | # | CVE / advisory | Class | Language |
 |---|-----|-------|----------|
@@ -38,6 +38,12 @@ AND stays SILENT on the fixed tree** — a joint detection-and-discrimination te
 | 09 | Mastodon CVE-2026-46348 | SSRF | Ruby |
 | 10 | junrar CVE-2026-28208 | path traversal | Java |
 | 11 | wolfSSL CVE-2026-5446 | crypto (GCM nonce reuse) | C |
+| 12 | curl CVE-2026-8286 | TLS-config mismatch on STARTTLS reuse | C |
+| 13 | nginx CVE-2026-42945 | heap buffer overflow (rewrite) | C |
+
+> Entries 12–13 are user-proposed real-world CVEs (not from the Anthropic ledger); each was
+> confirmed against the project's own advisory (curl.se / nginx.org) and pinned to a
+> GitHub-verified fix commit.
 
 > **Provenance & disclosure.** Entries 06–11 are drawn from the Anthropic Coordinated
 > Vulnerability Disclosure ledger (red.anthropic.com) — vulnerabilities discovered by Claude

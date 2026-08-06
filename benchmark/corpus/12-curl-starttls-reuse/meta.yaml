@@ -1,0 +1,33 @@
+# Entry 12 — curl STARTTLS connection reuse with mismatched TLS config
+# User-proposed real-world CVE (not from the Anthropic ledger). CVE confirmed at
+# https://curl.se/docs/CVE-2026-8286.html + vuln.json; SHAs read from gh api commit responses.
+id: 12-curl-starttls-reuse
+cve: CVE-2026-8286
+advisory: https://curl.se/docs/CVE-2026-8286.html
+repo: https://github.com/curl/curl
+class: improper-cert-validation
+cwe: [CWE-295]
+is_control: false
+source: user-proposed
+affected_release: curl-8_18_0    # user-named vulnerable release (in the 7.30.0–8.20.0 affected range)
+vulnerable_sha: ef3b7903aa7cc45cf012a3f222f102414e4c5037   # parent of the fix
+fixed_sha: a86efdd7ca5433de9231e650f18247de8319ad16        # "url: fix connection reuse for starttls protocols"
+sinks:
+  - file: lib/url.c
+    function: url_match_ssl_config
+    line_hint: 1009
+    line_window: 40
+    cwe_family: [CWE-295, CWE-297]
+    # vuln: reuse only enforced SSL-config match for PROTOPT_SSL (TLS-from-start) protocols, never for
+    # clear-text protocols upgraded via STARTTLS, so a transfer could reuse a pooled connection with
+    # mismatched TLS config. Fix adds a `may_tls` concept. PIN BY FUNCTION — the req_tls/may_tls fields
+    # do not exist yet at the vulnerable ref (struct refactored after 8.18.0).
+fixed_locus:
+  file: lib/url.c
+  function: url_match_ssl_config
+in_scope_paths:
+  - lib/url.c
+out_of_scope_paths:
+  - "**/tests/**"
+known_other_issues: []
+vendored: false

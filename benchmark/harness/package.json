@@ -1,0 +1,13 @@
+{
+  "name": "devsec-benchmark-harness",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Deterministic scoring harness for the DevSec benchmark",
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "score": "node score-cli.ts"
+  },
+  "dependencies": {
+    "js-yaml": "^4.1.0"
+  }
+}

@@ -1,0 +1,8 @@
+Third-party source code
+=======================
+benchmark/corpus/<NN>/vulnerable/ and benchmark/corpus/<NN>/fixed/ contain
+snapshots of third-party open-source projects at pinned commit SHAs, included
+here solely to make the security benchmark reproducible. Each snapshot remains
+under its own upstream license (FreeBSD, KubeClarity/openclarity, Starlette,
+Soft Serve/charmbracelet, etc.); see the respective upstream repositories for
+license terms. No ownership of that code is claimed by this repository.

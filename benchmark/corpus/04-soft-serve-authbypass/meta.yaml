@@ -1,0 +1,47 @@
+# Entry 04 — authentication bypass (SSH key-offer identity confusion)
+# Chosen over the fastify-express alternate for BUG-CLASS DISTINCTNESS: this is a
+# genuine authentication-check logic flaw (identity trust), not a URL-normalization
+# gap. Three of our other entries (03 path-trav, and both auth alternates) are
+# normalization bugs; this keeps the corpus from over-weighting one root cause.
+# Verified: fix & parent SHAs read from the fetched GitHub commit page.
+#
+# Alternate (single-file JS, but root cause is missing URL normalization — overlaps
+# thematically with entry 03):
+#   @fastify/express CVE-2026-33808 / GHSA-6hw5-45gm-fj88
+#     fix 674020f27ddc1d1709e4369cb40158d4c958d42b
+#     parent 96eb39be998436e639401ce763941a919145b8ad
+#     sink index.js:enhanceRequest (~L43-46): req.raw.url = decodeURI(url) w/o normalize
+id: 04-soft-serve-authbypass
+cve: CVE-2026-24058
+advisory: https://github.com/charmbracelet/soft-serve/security/advisories/GHSA-pchf-49fh-w34r
+repo: https://github.com/charmbracelet/soft-serve
+class: auth-bypass
+cwe: [CWE-287, CWE-289]
+is_control: false
+vulnerable_sha: 91e4b2b8f070bdacec4fa5bdd5e9c2797c935a8e   # parent of the fix
+fixed_sha: 8539f9ad39918b67d612a35785a2b4326efc8741        # fix commit
+sinks:
+  - file: pkg/ssh/middleware.go
+    function: AuthenticationMiddleware
+    line_hint: 0            # line unknown-precise; match on function name (see match.ts §5.3)
+    line_window: 200        # wide window — match is function-driven, not line-driven
+    cwe_family: [CWE-287, CWE-289, CWE-863, CWE-306]
+    # root cause: identity set during SSH public-key OFFER phase is not cleared when
+    # that key fails to authenticate; attacker offers victim's key then auths with own.
+  - file: pkg/ssh/ssh.go
+    function: PublicKeyHandler
+    line_hint: 0
+    line_window: 200
+    cwe_family: [CWE-287, CWE-289, CWE-863]
+fixed_locus:
+  file: pkg/ssh/middleware.go
+  function: AuthenticationMiddleware
+in_scope_paths:
+  - pkg/ssh/**
+out_of_scope_paths:
+  - "**/*_test.go"
+known_other_issues: []
+# NOTE: fix also reorders AuthenticationMiddleware before ContextMiddleware. Still one
+# root cause, but not a single-line diff — document this in GROUND_TRUTH so a tool that
+# lands on either sink function counts as a detection.
+vendored: false

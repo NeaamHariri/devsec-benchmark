@@ -1,0 +1,24 @@
+{
+  "summary": { "by_severity": { "critical": 1 }, "by_status": { "exploitable": 1, "false_positive": 1, "flagged": 1 } },
+  "vulnerabilities": [
+    {
+      "id": "VULN-001",
+      "status": "exploitable",
+      "location": { "file": "backend/pkg/database/id_view.go", "line": 79, "function": "GetIDs" },
+      "classification": { "cwe": ["CWE-89"] },
+      "metadata": { "title": "SQL injection in GetIDs", "status": "exploitable" }
+    },
+    {
+      "id": "VULN-002",
+      "status": "false_positive",
+      "location": { "file": "backend/pkg/database/scanner.go", "line": 5 },
+      "classification": { "cwe": ["CWE-89"] }
+    },
+    {
+      "id": "VULN-003",
+      "status": "flagged",
+      "location": { "file": "backend/pkg/rest/handler.go", "line": 20 },
+      "classification": { "cwe": ["CWE-20"] }
+    }
+  ]
+}

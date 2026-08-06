@@ -1,0 +1,4 @@
+{"id":"s1","tier":"suspect","kind":"sql injection","locations":[{"file":"backend/pkg/database/id_view.go","line":79,"function":"GetIDs"}],"rationale":"id interpolated via fmt.Sprintf"}
+{"id":"r1","tier":"reasoned","supersedes":"s1","cwe":"CWE-89","locations":[{"file":"backend/pkg/database/id_view.go","line":79,"function":"GetIDs"}],"falsification":"attempted to find a bound on id; none exists","exploit_path":"packageID query param -> GetIDsParams.FilterIDs -> id -> fmt.Sprintf -> tx.Or"}
+{"id":"s2","tier":"suspect","locations":[{"file":"backend/pkg/database/scanner.go","line":5}],"rationale":"looked suspicious"}
+{"id":"d2","discarded":true,"discard_reason":"value is bound as a ? parameter","supersedes":"s2","locations":[{"file":"backend/pkg/database/scanner.go","line":5}]}

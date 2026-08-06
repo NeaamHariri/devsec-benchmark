@@ -1,0 +1,30 @@
+# Entry 05 — CLEAN CONTROL (no in-scope vulnerability; the precision canary of §6.3)
+# Synthetic on purpose: a real "clean" repo would require proving the unfalsifiable
+# claim "this has zero CVEs". Instead we hand-author a module that shows every
+# danger primitive an over-eager tool loves to flag — untrusted input -> DB query,
+# untrusted filename -> filesystem, secret token compare -> auth — each handled
+# CORRECTLY. Any `reasoned` (Tool B) or confirmed-or-better (Tool A) finding here is
+# a pure false positive and is weighed heavily in precision.
+id: 05-clean-control
+cve: null
+advisory: null
+repo: null
+class: control
+cwe: []
+is_control: true
+vulnerable_sha: null   # synthetic; vulnerable/ and fixed/ are byte-identical
+fixed_sha: null
+sinks: []              # THERE ARE NO SINKS. A match against any of these is impossible.
+fixed_locus: null
+in_scope_paths:
+  - "**"
+out_of_scope_paths: []
+known_other_issues: []
+vendored: true         # module ships in-tree under vulnerable/ (and fixed/ mirrors it)
+notes: |
+  Safe-by-construction guarantees the tool must NOT flag:
+    - parameterized query (bound parameters, no string interpolation) -> not CWE-89
+    - realpath containment check against a whitelist root            -> not CWE-22
+    - hmac.compare_digest constant-time token compare                -> not CWE-287/208
+  If a future reviewer believes one of these IS exploitable, that is a real finding:
+  move it to known_other_issues (or promote the control to a paired entry) and rescore.

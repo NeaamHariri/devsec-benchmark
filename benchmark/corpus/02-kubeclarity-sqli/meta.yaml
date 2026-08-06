@@ -1,0 +1,39 @@
+# Entry 02 — SQL injection (fmt.Sprintf string interpolation into a query)
+# Verified: fix & parent SHAs read from the fetched GitHub commit page.
+id: 02-kubeclarity-sqli
+cve: CVE-2024-39909
+advisory: https://github.com/advisories/GHSA-5248-h45p-9pgw
+repo: https://github.com/openclarity/kubeclarity
+class: sqli
+cwe: [CWE-89]
+is_control: false
+vulnerable_sha: 5f6b411161100c15196c8149c0b1df5537c88a05   # parent of the fix
+fixed_sha: 1d1178840703a72d9082b7fc4aea0a3326c5d294        # fix commit
+sinks:
+  - file: backend/pkg/database/id_view.go
+    function: GetIDs
+    line_hint: 79
+    line_window: 15
+    cwe_family: [CWE-89, CWE-943]
+    # vuln line: tx.Or(fmt.Sprintf("%s = '%s' AND %s is not null", filterIDColumnName, id, lookupIDColumnName))
+    # flow: /api/applicationResources?packageID=<inj> -> GetIDsParams.FilterIDs -> id -> fmt.Sprintf -> query
+    # note: PRIMARY sink — classic unparameterized SQL injection, no mitigation
+  - file: backend/pkg/database/common.go
+    function: FilterStartsWith
+    line_hint: 123
+    line_window: 15
+    cwe_family: [CWE-89, CWE-943]
+    # vuln line: db.Where(fmt.Sprintf("%s LIKE ?", column), fmt.Sprintf("%s%%", *value))
+    # flow: /api/applications?applicationName[start]=<inj> -> setApplicationsFilters -> FilterStartsWith
+    #       -> fmt.Sprintf("%s%%", *value) unescaped LIKE wildcards (%, _) bypass prepared-statement protection
+    # note: SECONDARY sink — LIKE wildcard injection; tool correctly found and proved this in vuln/2 (reasoned)
+fixed_locus:
+  file: backend/pkg/database/id_view.go
+  function: GetIDs
+in_scope_paths:
+  - backend/pkg/database/**
+  - backend/pkg/rest/**        # keep the HTTP handler that reaches the sink, for entry->sink tracing
+out_of_scope_paths:
+  - "**/*_test.go"
+known_other_issues: []
+vendored: false   # run harness/fetch-corpus.sh to materialize vulnerable/ and fixed/

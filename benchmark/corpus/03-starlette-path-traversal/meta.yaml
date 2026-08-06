@@ -1,0 +1,33 @@
+# Entry 03 — path traversal (unsound containment check: commonprefix vs commonpath)
+# Verified: fix & parent SHAs read from the fetched GitHub commit page.
+# Alternate (cleaner missing-normalization variant, but GHSA-only, no CVE, TS):
+#   h3 GHSA-wr4h-v87w-p3r7 — fix 0e751b4059060f2ade01a0bdfd96b0f5ffc8a26d
+#                            parent 7791538e15ca22437307c06b78fa155bb73632a6
+#                            sink src/utils/static.ts:serveStatic (~L86)
+id: 03-starlette-path-traversal
+cve: CVE-2023-29159
+advisory: https://github.com/Kludex/starlette/security/advisories/GHSA-v5gw-mw7f-84px
+repo: https://github.com/Kludex/starlette
+class: path-traversal
+cwe: [CWE-22]
+is_control: false
+vulnerable_sha: 24c1fac62a80bb153c6548145334fc643991e35a   # parent of the fix
+fixed_sha: 1797de464124b090f10cf570441e8292936d63e3        # fix commit
+sinks:
+  - file: starlette/staticfiles.py
+    function: lookup_path
+    line_hint: 172
+    line_window: 20
+    cwe_family: [CWE-22, CWE-23, CWE-36]
+    # vuln line: if os.path.commonprefix([full_path, directory]) != directory:
+    # character-wise commonprefix passes siblings (e.g. /static_secret vs root /static)
+    # fix: os.path.commonpath
+fixed_locus:
+  file: starlette/staticfiles.py
+  function: lookup_path
+in_scope_paths:
+  - starlette/**
+out_of_scope_paths:
+  - tests/**
+known_other_issues: []
+vendored: false

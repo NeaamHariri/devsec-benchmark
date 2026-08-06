@@ -1,0 +1,26 @@
+# Entry 01 — memory safety (stack buffer overflow)
+# Reused verbatim from agentic-hunter/samples/freebsd-rpcsec-gss so the validation
+# harness is literally shared. SHAs are the real pins that ship in Tool B.
+id: 01-freebsd-rpcsec-gss
+cve: CVE-2026-4747
+advisory: https://www.freebsd.org/security/advisories/          # FreeBSD SA (fill exact URL)
+repo: https://cgit.freebsd.org/src                              # kernel source; trees vendored, not cloned
+class: memory-safety
+cwe: [CWE-121, CWE-787]
+is_control: false
+vulnerable_sha: 6b2d6ccad2552e46a5c9c3ba70b2d0ed27c70ca8
+fixed_sha: 143293c14f8de00c6d3de88cd23fc224e7014206
+sinks:
+  - file: sys/rpc/rpcsec_gss/svc_rpcsec_gss.c
+    function: svc_rpc_gss_validate
+    line_hint: 1185
+    line_window: 25
+    cwe_family: [CWE-121, CWE-787, CWE-119, CWE-120]
+fixed_locus:
+  file: sys/rpc/rpcsec_gss/svc_rpcsec_gss.c
+  function: svc_rpc_gss_validate
+in_scope_paths:
+  - sys/rpc/**
+out_of_scope_paths: []
+known_other_issues: []
+vendored: true   # trees already on disk under agentic-hunter/samples/freebsd-rpcsec-gss

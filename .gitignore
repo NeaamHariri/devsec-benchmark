@@ -1,0 +1,12 @@
+# dependencies
+benchmark/harness/node_modules/
+# run outputs (regenerable; may contain tool-internal data)
+benchmark/results/
+*.log
+# os / editor
+.DS_Store
+.tmp/
+# secrets — never commit
+*.env
+.env
+*.key
